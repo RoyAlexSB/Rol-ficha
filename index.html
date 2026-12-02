@@ -1154,7 +1154,7 @@ select {
 }
 
 /* =========================
-   TRASFONDO Y DIARIO / NOTAS
+   DIARIO / NOTAS
 ========================= */
 .narrative-grid{display:grid;grid-column:1 / -1;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px;}
 .narrative-block{min-width:0;}
@@ -2833,13 +2833,6 @@ body.metamorfosis-mode #gameSheetView .gs-card h3 {color:#a9d5ed!important;}
 </div>
 <div class="narrative-grid">
 <div class="sheet-block narrative-block full">
-<h3>📖 Trasfondo</h3>
-<p class="sheet-help">Cuenta aquí el pasado y la vida del personaje: infancia, familia, acontecimientos importantes, relaciones, secretos, cómo llegó hasta el presente, etc.</p>
-<div class="sheet-field">
-<textarea class="narrative-textarea" id="characterBackground" placeholder="Escribe aquí el trasfondo del personaje..."></textarea>
-</div>
-</div>
-<div class="sheet-block narrative-block full">
 <h3>📓 Diario / Notas</h3>
 <p class="sheet-help">Guarda aquí pistas, descubrimientos, personas, lugares o cualquier dato importante que no quieras olvidar durante la campaña.</p>
 <div class="notes-list" id="characterNotesList"></div>
@@ -3413,7 +3406,7 @@ function getSheetDataFromForm(){
     const bonds=[...document.querySelectorAll("#bondsBody tr")].map(tr=>({name:tr.querySelector(".bond-name")?.value.trim()||"",aspect:tr.querySelector(".bond-aspect")?.value.trim()||"",type:tr.querySelector(".bond-type")?.value||"lazo",value:Number(tr.querySelector(".bond-value")?.value)||0,medium:Number(tr.querySelector(".bond-medium")?.value)||0,major:Number(tr.querySelector(".bond-major")?.value)||0,critical:Number(tr.querySelector(".bond-critical")?.value)||0})).filter(b=>b.name||b.aspect||b.value||b.medium||b.major||b.critical);
     const skillTalents={};document.querySelectorAll(".skill-talent-input[data-skill-talent]").forEach(el=>{skillTalents[el.dataset.skillTalent]=el.value.trim();});const attributeAspects={};document.querySelectorAll(".attribute-aspect-input[data-attribute-aspect]").forEach(el=>{attributeAspects[el.dataset.attributeAspect]=el.value.trim();});const dramaPoints=[...document.querySelectorAll(".drama-point")].filter(el=>el.checked).length;
     const weapons=[...document.querySelectorAll("#weaponsList .dynamic-row")].map(row=>({name:row.querySelector(".weapon-name")?.value.trim()||"",damage:row.querySelector(".weapon-damage")?.value.trim()||"",notes:row.querySelector(".weapon-notes")?.value.trim()||""})).filter(w=>w.name||w.damage||w.notes);
-    const base={concepto:document.getElementById("sheetConcept")?.value||"",complicacion:document.getElementById("sheetComplication")?.value||"",aspectoTemporal:document.getElementById("sheetTemporalAspect")?.value||"",talentos:document.getElementById("sheetTalents")?.value||"",background:document.getElementById('characterBackground')?.value||'',currentResistance:document.getElementById("sheetCurrentResistance")?.value??"",woundMild1:Boolean(document.getElementById("sheetWoundMild1")?.checked),woundMild2:Boolean(document.getElementById("sheetWoundMild2")?.checked),woundSevere1:Boolean(document.getElementById("sheetWoundSevere1")?.checked),woundSevere2:Boolean(document.getElementById("sheetWoundSevere2")?.checked),skillTalents,red:document.getElementById("sheetRed")?.value??"",weapons,experience:Number(document.getElementById("sheetExperience")?.value)||0,step:Number(document.getElementById("sheetStep")?.value)||1,milestones:document.getElementById("sheetMilestones")?.value||"",attributeAspects,dramaPoints};
+    const base={concepto:document.getElementById("sheetConcept")?.value||"",complicacion:document.getElementById("sheetComplication")?.value||"",aspectoTemporal:document.getElementById("sheetTemporalAspect")?.value||"",talentos:document.getElementById("sheetTalents")?.value||"",background:workingCharacter?.profile?.background??'',currentResistance:document.getElementById("sheetCurrentResistance")?.value??"",woundMild1:Boolean(document.getElementById("sheetWoundMild1")?.checked),woundMild2:Boolean(document.getElementById("sheetWoundMild2")?.checked),woundSevere1:Boolean(document.getElementById("sheetWoundSevere1")?.checked),woundSevere2:Boolean(document.getElementById("sheetWoundSevere2")?.checked),skillTalents,red:document.getElementById("sheetRed")?.value??"",weapons,experience:Number(document.getElementById("sheetExperience")?.value)||0,step:Number(document.getElementById("sheetStep")?.value)||1,milestones:document.getElementById("sheetMilestones")?.value||"",attributeAspects,dramaPoints};
     if(activeSheetMode==="human") return {...base,distortionLevel:Number(document.getElementById("sheetDistortion")?.value)||0,ecstasy:document.querySelectorAll("#ecstasyTrack input:checked").length,aspects:document.getElementById("sheetAspects")?.value||"",inventory:document.getElementById("sheetInventory")?.value||"",bonds};
     return {...base,distortionLevel:Number(document.getElementById("sheetDistortion")?.value)||0,ecstasy:document.querySelectorAll("#ecstasyTrack input:checked").length,arcaneAbilities:[...document.querySelectorAll("#arcaneAbilitiesBody tr")].map(row=>({name:row.querySelector(".arcane-name")?.value.trim()||"",type:row.querySelector(".arcane-type")?.value||"innata",value:Math.max(0,Number(row.querySelector(".arcane-value")?.value)||0)})).filter(a=>a.name||a.value),anchors:[...document.querySelectorAll("#anchorsList .dynamic-row")].map(row=>({name:row.querySelector(".anchor-name")?.value.trim()||"",aspect:row.querySelector(".anchor-aspect")?.value.trim()||""})).filter(a=>a.name||a.aspect),artifacts:[...document.querySelectorAll("#artifactsList .dynamic-row")].map(row=>({name:row.querySelector(".artifact-name")?.value.trim()||"",notes:row.querySelector(".artifact-notes")?.value.trim()||""})).filter(a=>a.name||a.notes)};
 }
@@ -3620,7 +3613,7 @@ function syncCurrentFormToWorkingCharacter(){
     workingCharacter.shared.sheet={...(workingCharacter.shared.sheet||{}),concepto:sheet.concepto,complicacion:sheet.complicacion,aspectoTemporal:sheet.aspectoTemporal,milestones:sheet.milestones,weapons:sharedWeapons};
     workingCharacter.human.sheet={...workingCharacter.human.sheet,...workingCharacter.shared.sheet,weapons:sharedWeapons};
     workingCharacter.ecstasy.sheet={...workingCharacter.ecstasy.sheet,...workingCharacter.shared.sheet,weapons:sharedWeapons};
-    workingCharacter.profile={...(workingCharacter.profile||{}),background:document.getElementById('characterBackground')?.value||'',notes:normalizeCharacterNotes(workingCharacter.profile?.notes||[]),portraitUrl:String(workingCharacter.profile?.portraitUrl||''),rollModifiers:normalizeRollModifiers(workingCharacter.profile?.rollModifiers||[]),visual:normalizeVisualTheme(workingCharacter.profile?.visual),condena:{texto:document.getElementById('sheetCondena')?.value||'',edadIngreso:document.getElementById('sheetCondenaEdadIngreso')?.value??'',edadSalida:document.getElementById('sheetCondenaEdadSalida')?.value??''}};workingCharacter.shared.distortionLevel=sheet.distortionLevel??getSharedDistortion();workingCharacter.shared.ecstasy=sheet.ecstasy??getSharedEcstasy();workingCharacter.shared.dramaPoints=Math.max(0,Math.min(5,Number(sheet.dramaPoints??workingCharacter.shared.dramaPoints??5)));workingCharacter.human.sheet.distortionLevel=workingCharacter.shared.distortionLevel;workingCharacter.human.sheet.ecstasy=workingCharacter.shared.ecstasy;workingCharacter.ecstasy.sheet.distortionLevel=workingCharacter.shared.distortionLevel;workingCharacter.ecstasy.sheet.ecstasy=workingCharacter.shared.ecstasy;workingCharacter.human.sheet.dramaPoints=workingCharacter.shared.dramaPoints;workingCharacter.ecstasy.sheet.dramaPoints=workingCharacter.shared.dramaPoints;target.attributes={fortaleza:getValue('fortaleza'),reflejos:getValue('reflejos'),voluntad:getValue('voluntad'),inteligencia:getValue('inteligencia')};target.skills={formaFisica:getValue('formaFisica'),combate:getValue('combate'),percepcion:getValue('percepcion'),subterfugio:getValue('subterfugio'),comunicacion:getValue('comunicacion'),cultura:getValue('cultura'),ocultismo:getValue('ocultismo'),gestionEmocional:getValue('gestionEmocional')};workingCharacter.name=document.getElementById('characterName')?.value.trim()||workingCharacter.name;
+    workingCharacter.profile={...(workingCharacter.profile||{}),background:workingCharacter.profile?.background??'',notes:normalizeCharacterNotes(workingCharacter.profile?.notes||[]),portraitUrl:String(workingCharacter.profile?.portraitUrl||''),rollModifiers:normalizeRollModifiers(workingCharacter.profile?.rollModifiers||[]),visual:normalizeVisualTheme(workingCharacter.profile?.visual),condena:{texto:document.getElementById('sheetCondena')?.value||'',edadIngreso:document.getElementById('sheetCondenaEdadIngreso')?.value??'',edadSalida:document.getElementById('sheetCondenaEdadSalida')?.value??''}};workingCharacter.shared.distortionLevel=sheet.distortionLevel??getSharedDistortion();workingCharacter.shared.ecstasy=sheet.ecstasy??getSharedEcstasy();workingCharacter.shared.dramaPoints=Math.max(0,Math.min(5,Number(sheet.dramaPoints??workingCharacter.shared.dramaPoints??5)));workingCharacter.human.sheet.distortionLevel=workingCharacter.shared.distortionLevel;workingCharacter.human.sheet.ecstasy=workingCharacter.shared.ecstasy;workingCharacter.ecstasy.sheet.distortionLevel=workingCharacter.shared.distortionLevel;workingCharacter.ecstasy.sheet.ecstasy=workingCharacter.shared.ecstasy;workingCharacter.human.sheet.dramaPoints=workingCharacter.shared.dramaPoints;workingCharacter.ecstasy.sheet.dramaPoints=workingCharacter.shared.dramaPoints;target.attributes={fortaleza:getValue('fortaleza'),reflejos:getValue('reflejos'),voluntad:getValue('voluntad'),inteligencia:getValue('inteligencia')};target.skills={formaFisica:getValue('formaFisica'),combate:getValue('combate'),percepcion:getValue('percepcion'),subterfugio:getValue('subterfugio'),comunicacion:getValue('comunicacion'),cultura:getValue('cultura'),ocultismo:getValue('ocultismo'),gestionEmocional:getValue('gestionEmocional')};workingCharacter.name=document.getElementById('characterName')?.value.trim()||workingCharacter.name;
 }
 function setFormValuesFromCharacterSheet(sheet){
     const a=sheet.attributes||{},s=sheet.skills||{},shared=workingCharacter?.shared?.sheet||{};
@@ -6558,7 +6551,7 @@ body.viernes-sangre-mode {
     if(!root||root.dataset.requestedLayoutApplied==='1')return;
     const label=(el)=>((el.querySelector('h3')?.textContent)||'').replace(/\s+/g,' ').trim().toLowerCase();
     const areas=[
-      ['🎲 base de tiradas','base'],['📖 identidad del personaje','identity'],['📖 trasfondo','background'],
+      ['🎲 base de tiradas','base'],['📖 identidad del personaje','identity'],
       ['📝 hitos','milestones'],['🔗 lazos','bonds'],['🏆 experiencia','experience'],
       ['❤️ salud','health'],['🌀 distorsión y éxtasis','distortion'],['⚔️ combate','combat'],
       ['📓 diario / notas','diary'],['🎨 aspectos','aspects'],['🎒 inventario','inventory'],['🧿 artefactos arcanos','arcane-artifacts']
@@ -6673,7 +6666,6 @@ function renderGameSheet(){
  const inventory=gsLines('sheetInventory');
  const distortion=gsValue('sheetDistortion','0');
  const isEcstasy=Number(distortion)>=1;
- const background=gsValue('characterBackground','');
  const condemnation=gsValue('sheetCondena','');
  const roleMeta=context&&context!=='Personaje'?[context]:[];
  host.innerHTML=`
@@ -6696,7 +6688,6 @@ function renderGameSheet(){
   ${milestones.length?`<section class="gs-card"><h3>Hitos</h3>${gsBullets(milestones)}</section>`:''}
   ${inventory.length?`<section class="gs-card"><h3>Inventario</h3>${gsBullets(inventory)}</section>`:''}
   </div>
-  ${background?`<section class="gs-card full"><h3>Trasfondo</h3><p class="gs-prose">${gsEscape(background)}</p></section>`:''}
   ${notes.length?`<section class="gs-card full"><h3>Diario y notas</h3>${gsBullets(notes)}</section>`:''}
    <section class="gs-card full gs-dice-card"><h3>🎲 Tiradas ADOM</h3><p class="gs-subtitle" style="margin:0 0 12px">El mismo lanzador de la ficha técnica: Normal, Talento, Drama, Drama + Talento, modificadores e historial.</p><div id="gsDiceMount"></div></section>
  </div><footer class="gs-footer"><span>${gsEscape(campaign)} · ${gsEscape(name)}</span><span>Ficha generada desde los datos actuales del personaje</span></footer>`;
